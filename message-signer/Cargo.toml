@@ -16,10 +16,10 @@ path = "src/main.rs"
 
 [dependencies]
 message-attestation = { path = ".." }
-identity-request-signer = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c" }
-identity-crypto = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c" }
-identity-keyfile = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c" }
-identity-request-auth = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c" }
+identity-request-signer = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a" }
+identity-crypto = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a" }
+identity-keyfile = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a" }
+identity-request-auth = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a" }
 coded-error = { git = "https://github.com/systematic-coder/coded-error.git", rev = "390ba468540b62e1e90a3dce76dfa0dbcf44fee4", default-features = false }
 base64 = "0.22"
 prost = "0.13"
@@ -29,9 +29,9 @@ thiserror = "2"
 toml = "0.8"
 
 [dev-dependencies]
-identity-request-auth = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c", features = ["testkit"] }
-identity-keyfile = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c", features = ["testkit"] }
-identity-crypto = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "631797eff7883eb8cd28e655cfd44ab63bb8988c", features = ["testkit"] }
+identity-request-auth = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a", features = ["testkit"] }
+identity-keyfile = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a", features = ["testkit"] }
+identity-crypto = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "99101e079b59b5b0421f624b341dccf347608b7a", features = ["testkit"] }
 tempfile = "3"
 
 [lints.rust]

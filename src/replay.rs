@@ -48,7 +48,7 @@ use std::sync::Mutex;
 use identity_keyfile::private_fs::{
     create_private_dir, open_private_lock_file, read_private_file, write_private_atomic,
 };
-use identity_keyfile::KeyfileError;
+use identity_keyfile::{KeyStoragePolicy, KeyfileError};
 use serde_json::{Map, Value};
 
 use crate::AttestationError;
@@ -167,7 +167,7 @@ impl FileReplayStore {
             Some(parent) if !parent.as_os_str().is_empty() => parent,
             _ => Path::new("."),
         };
-        create_private_dir(parent).map_err(store_error)?;
+        create_private_dir(parent, &KeyStoragePolicy::default()).map_err(store_error)?;
         let mut lock_name = path.as_os_str().to_owned();
         lock_name.push(".lock");
         let lock_path = PathBuf::from(lock_name);
@@ -186,7 +186,8 @@ impl FileReplayStore {
         // exclude other threads using the same store.
         // Opened O_NOFOLLOW, created 0600, and mode/owner checked on the handle
         // before flock, so an insecure lock is never used.
-        let lock = open_private_lock_file(&self.lock_path).map_err(store_error)?;
+        let lock = open_private_lock_file(&self.lock_path, &KeyStoragePolicy::default())
+            .map_err(store_error)?;
         lock.lock().map_err(store_error)?;
         let result = operation(self);
         let unlock_result = lock.unlock().map_err(store_error);
@@ -198,7 +199,11 @@ impl FileReplayStore {
     }
 
     fn read_state(&self) -> Result<Map<String, Value>, AttestationError> {
-        let bytes = match read_private_file(&self.path, REPLAY_STATE_MAX_BYTES) {
+        let bytes = match read_private_file(
+            &self.path,
+            REPLAY_STATE_MAX_BYTES,
+            &KeyStoragePolicy::default(),
+        ) {
             Ok(bytes) => bytes,
             // A missing file is an empty store.
             Err(KeyfileError::Missing(_)) => return Ok(Map::new()),

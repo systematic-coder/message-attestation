@@ -499,7 +499,7 @@ dependencies = [
 [[package]]
 name = "identity-crypto"
 version = "0.12.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=631797eff7883eb8cd28e655cfd44ab63bb8988c#631797eff7883eb8cd28e655cfd44ab63bb8988c"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=99101e079b59b5b0421f624b341dccf347608b7a#99101e079b59b5b0421f624b341dccf347608b7a"
 dependencies = [
  "chrono",
  "hex",
@@ -516,8 +516,8 @@ dependencies = [
 
 [[package]]
 name = "identity-keyfile"
-version = "0.12.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=631797eff7883eb8cd28e655cfd44ab63bb8988c#631797eff7883eb8cd28e655cfd44ab63bb8988c"
+version = "0.13.0"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=99101e079b59b5b0421f624b341dccf347608b7a#99101e079b59b5b0421f624b341dccf347608b7a"
 dependencies = [
  "identity-crypto",
  "libc",
@@ -532,7 +532,7 @@ dependencies = [
 [[package]]
 name = "identity-request-auth"
 version = "0.2.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=631797eff7883eb8cd28e655cfd44ab63bb8988c#631797eff7883eb8cd28e655cfd44ab63bb8988c"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=99101e079b59b5b0421f624b341dccf347608b7a#99101e079b59b5b0421f624b341dccf347608b7a"
 dependencies = [
  "coded-error",
  "getrandom 0.3.4",
@@ -542,8 +542,8 @@ dependencies = [
 
 [[package]]
 name = "identity-request-signer"
-version = "0.1.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=631797eff7883eb8cd28e655cfd44ab63bb8988c#631797eff7883eb8cd28e655cfd44ab63bb8988c"
+version = "0.2.0"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=99101e079b59b5b0421f624b341dccf347608b7a#99101e079b59b5b0421f624b341dccf347608b7a"
 dependencies = [
  "base64 0.22.1",
  "coded-error",

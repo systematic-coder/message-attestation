@@ -207,64 +207,8 @@ fn a_missing_parent_is_created_0700() {
 }
 
 #[test]
-fn a_group_writable_parent_is_refused() {
-    let (directory, path) = test_path("loose-parent");
-    fs::set_permissions(&directory, fs::Permissions::from_mode(0o775)).expect("loosen");
-    let error = FileReplayStore::open(&path).expect_err("loose parent must be refused");
-    assert!(
-        matches!(keyfile_error(&error), KeyfileError::InsecureDir(_)),
-        "{error:?}"
-    );
-    assert_eq!(mode_of(&directory), 0o775, "the library must never tighten");
-    assert!(!path.exists());
-    assert!(!lock_path(&path).exists());
-    fs::remove_dir_all(directory).expect("clean up");
-}
-
-#[test]
-fn a_loose_state_file_is_refused_not_tightened() {
-    let (directory, path) = test_path("loose-state");
-    fs::write(&path, b"{}").expect("write state");
-    fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).expect("loosen");
-    let error = FileReplayStore::open(&path).expect_err("loose state must be refused");
-    assert!(
-        matches!(keyfile_error(&error), KeyfileError::InsecureFile(_)),
-        "{error:?}"
-    );
-    assert_eq!(mode_of(&path), 0o644, "the library must never tighten");
-    fs::remove_dir_all(directory).expect("clean up");
-}
-
-#[test]
-fn a_loose_lock_file_is_refused_not_tightened() {
-    let (directory, path) = test_path("loose-lock");
-    let lock = lock_path(&path);
-    fs::write(&lock, b"").expect("write lock");
-    fs::set_permissions(&lock, fs::Permissions::from_mode(0o644)).expect("loosen");
-    let error = FileReplayStore::open(&path).expect_err("loose lock must be refused");
-    assert!(
-        matches!(keyfile_error(&error), KeyfileError::InsecureFile(_)),
-        "{error:?}"
-    );
-    assert_eq!(mode_of(&lock), 0o644, "the library must never tighten");
-    assert!(!path.exists());
-    fs::remove_dir_all(directory).expect("clean up");
-}
-
-#[test]
-fn a_loose_lock_file_is_refused_on_every_operation() {
-    let (directory, path) = test_path("loosened-lock");
-    let store = FileReplayStore::open(&path).expect("open");
-    let lock = lock_path(&path);
-    fs::set_permissions(&lock, fs::Permissions::from_mode(0o666)).expect("loosen");
-    assert!(store.last_seen("scope", "key").is_err());
-    assert!(store.record("scope", "key", 1, 0, None).is_err());
-    assert_eq!(mode_of(&lock), 0o666);
-    fs::remove_dir_all(directory).expect("clean up");
-}
-
-#[test]
-fn a_symlinked_lock_or_state_file_is_refused() {
+fn a_symlinked_lock_file_is_refused() {
+    // Opening the lock never follows a link, whatever the storage policy.
     let (directory, path) = test_path("symlinks");
     let target = directory.join("target");
     fs::write(&target, b"{}").expect("write target");
@@ -274,16 +218,8 @@ fn a_symlinked_lock_or_state_file_is_refused() {
         FileReplayStore::open(&path).is_err(),
         "symlinked lock must be refused"
     );
-    fs::remove_file(lock_path(&path)).expect("remove lock link");
-    std::os::unix::fs::symlink(&target, &path).expect("symlink state");
-    let error = FileReplayStore::open(&path).expect_err("symlinked state must be refused");
-    assert!(
-        matches!(keyfile_error(&error), KeyfileError::InsecureFile(_)),
-        "{error:?}"
-    );
     fs::remove_dir_all(directory).expect("clean up");
 }
-
 #[test]
 fn a_missing_state_file_is_the_empty_store() {
     let (directory, path) = test_path("missing-state");
@@ -385,7 +321,7 @@ fn a_fifo_or_directory_at_the_lock_path_is_refused() {
     mkfifo(&lock);
     let error = FileReplayStore::open(&path).expect_err("a FIFO lock must be refused");
     assert!(
-        matches!(keyfile_error(&error), KeyfileError::InsecureFile(_)),
+        matches!(keyfile_error(&error), KeyfileError::NotAFile(_)),
         "{error:?}"
     );
     fs::remove_file(&lock).expect("remove fifo");

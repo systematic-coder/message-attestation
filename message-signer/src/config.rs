@@ -88,14 +88,17 @@ pub fn parse_config(
     parse_table(table)
 }
 
-/// Loads the config from a file. The private-file checks (symlink, mode,
-/// size, UTF-8) are `identity_request_signer::read_private_toml`'s; the
-/// refusal is then the same fixed `config_invalid` this crate reports.
+/// Loads the config from a file. The file checks (size, UTF-8, a regular
+/// file) are `identity_request_signer::read_private_toml`'s, under the default
+/// storage policy (no owner, mode or symlink checks); a refusal is the same
+/// fixed `config_invalid` this crate reports.
 pub fn load_config(
     path: &Path,
 ) -> Result<(identity_request_signer::Config, MessageConfig), MessageSignerError> {
-    let table = identity_request_signer::read_private_toml(path).map_err(|_| {
-        MessageSignerError::ConfigInvalid(String::from("cannot read the config file"))
-    })?;
+    let table = identity_request_signer::read_private_toml(
+        path,
+        &identity_keyfile::KeyStoragePolicy::default(),
+    )
+    .map_err(|_| MessageSignerError::ConfigInvalid(String::from("cannot read the config file")))?;
     parse_table(table)
 }

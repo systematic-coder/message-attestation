@@ -119,37 +119,6 @@ fn max_targets_defaults_to_64() {
 }
 
 #[test]
-fn load_config_refuses_a_symlink() {
-    let dir = DeviceOnlyDir::new(T0, 91 * 86400);
-    let config_dir = tempfile::TempDir::new().expect("config temp dir");
-    let real = config_dir.path().join("real.toml");
-    let link = config_dir.path().join("link.toml");
-    std::fs::write(&real, config_text(dir.path(), &dir.path().join("s.sock")))
-        .expect("write config");
-    std::os::unix::fs::symlink(&real, &link).expect("symlink");
-    let err = message_attestation_signer::load_config(&link).expect_err("symlink");
-    assert_eq!(
-        coded_error::CodedError::code(&err),
-        "message.signer.config_invalid"
-    );
-}
-
-#[test]
-fn load_config_refuses_a_group_or_other_readable_file() {
-    let dir = DeviceOnlyDir::new(T0, 91 * 86400);
-    let config_dir = tempfile::TempDir::new().expect("config temp dir");
-    let path = config_dir.path().join("signer.toml");
-    std::fs::write(&path, config_text(dir.path(), &dir.path().join("s.sock")))
-        .expect("write config");
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).expect("make it 0644");
-    let err = message_attestation_signer::load_config(&path).expect_err("0644");
-    assert_eq!(
-        coded_error::CodedError::code(&err),
-        "message.signer.config_invalid"
-    );
-}
-
-#[test]
 fn load_config_refuses_an_over_large_file() {
     let dir = DeviceOnlyDir::new(T0, 91 * 86400);
     let config_dir = tempfile::TempDir::new().expect("config temp dir");

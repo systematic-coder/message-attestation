@@ -126,15 +126,15 @@ pub trait ReplayStore: Send + Sync {
 {"<scope>": {"<key>": {"sequence": 7, "attested_at": 1760000000}}}
 ```
 
-(temp file, fsync, rename, directory fsync) and holds an advisory lock on the sidecar `<path>.lock` across read-modify-write, so several processes can share one file. Needs rustc 1.89 (`File::lock`). It fails closed on a corrupt file, on a bare-number entry (the old layout) or an entry without `sequence` or `attested_at` (`Store`); there is no dual read, so live files need a one-time rewrite. Modes are required, never repaired:
+(temp file, fsync, rename, directory fsync) and holds an advisory lock on the sidecar `<path>.lock` across read-modify-write, so several processes can share one file. Needs rustc 1.89 (`File::lock`). It fails closed on a corrupt file, on a bare-number entry (the old layout) or an entry without `sequence` or `attested_at` (`Store`); there is no dual read, so live files need a one-time rewrite. Files are created private; whether an existing loose, foreign-owned or symlinked file is refused is the caller's storage policy (`identity_keyfile::KeyStoragePolicy`, all checks off by default; this crate passes the default):
 
-| path | required mode | notes |
+| path | created mode | notes |
 | --- | --- | --- |
-| parent directory | `0700` | created `0700` if missing; only the leaf is checked, at `open` |
-| `<path>` (state) | `0600` | written `0600`; refused if any group/other bit is set |
+| parent directory | `0700` | created `0700` if missing |
+| `<path>` (state) | `0600` | written `0600` |
 | `<path>.lock` | `0600` | created `0600`; opened `O_NOFOLLOW`, checked on the handle before locking |
 
-All three must be owned by the effective user. A loose, foreign-owned, symlinked or non-regular file is a `Store` error (the source is a `identity_keyfile::KeyfileError`: `InsecureDir`, `InsecureFile`, `WrongOwner`, `NotAFile`); the library never `chmod`s. The state file is read with a cap of `REPLAY_STATE_MAX_BYTES` (1 MiB, `TooLarge` beyond it) and a write that would exceed the cap is refused, so a full store refuses new keys instead of bricking itself. A missing state file is an empty store.
+A non-regular file is a `Store` error (the source is `identity_keyfile::KeyfileError::NotAFile`), and the lock is never followed through a symlink; the library never `chmod`s. The state file is read with a cap of `REPLAY_STATE_MAX_BYTES` (1 MiB, `TooLarge` beyond it) and a write that would exceed the cap is refused, so a full store refuses new keys instead of bricking itself. A missing state file is an empty store.
 
 ## Errors
 
