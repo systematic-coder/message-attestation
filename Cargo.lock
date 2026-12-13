@@ -201,9 +201,9 @@ dependencies = [
 
 [[package]]
 name = "crypto-bigint"
-version = "0.7.6"
+version = "0.7.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6bb08299a6046833a879ace115697f12fd2bd6c8d3e93c909ffc9e0738e7cae0"
+checksum = "c20ddcb723ddbfd26159cd407e040dcfd3b07b1021a0d9548a8a63d3bdd47ddd"
 dependencies = [
  "cpubits",
  "ctutils",
@@ -247,9 +247,9 @@ dependencies = [
 
 [[package]]
 name = "ctutils"
-version = "0.4.5"
+version = "0.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38d28fb6aa7dd680b3ffd1a3e64e115c177bdba63c0ae7f9cd48129ff05c4fa0"
+checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
 dependencies = [
  "cmov",
  "subtle",
@@ -499,7 +499,7 @@ dependencies = [
 [[package]]
 name = "identity-crypto"
 version = "0.12.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=dd28d8fd4b8961c6288d17756d2818c92d45d6cd#dd28d8fd4b8961c6288d17756d2818c92d45d6cd"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
 dependencies = [
  "chrono",
  "hex",
@@ -517,7 +517,7 @@ dependencies = [
 [[package]]
 name = "identity-keyfile"
 version = "0.13.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=dd28d8fd4b8961c6288d17756d2818c92d45d6cd#dd28d8fd4b8961c6288d17756d2818c92d45d6cd"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
 dependencies = [
  "identity-crypto",
  "libc",
@@ -532,7 +532,7 @@ dependencies = [
 [[package]]
 name = "identity-request-auth"
 version = "0.2.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=dd28d8fd4b8961c6288d17756d2818c92d45d6cd#dd28d8fd4b8961c6288d17756d2818c92d45d6cd"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
 dependencies = [
  "coded-error",
  "getrandom 0.3.4",
@@ -543,7 +543,7 @@ dependencies = [
 [[package]]
 name = "identity-request-signer"
 version = "0.3.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=dd28d8fd4b8961c6288d17756d2818c92d45d6cd#dd28d8fd4b8961c6288d17756d2818c92d45d6cd"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
 dependencies = [
  "base64 0.22.1",
  "coded-error",
@@ -1012,7 +1012,7 @@ dependencies = [
 [[package]]
 name = "rust_jwk_duo"
 version = "0.1.0"
-source = "git+https://github.com/systematic-code-org/rust_jwk_duo.git?rev=28521fab1bbc68ec051269ff0ea09b2b3766c4e3#28521fab1bbc68ec051269ff0ea09b2b3766c4e3"
+source = "git+https://github.com/systematic-code-org/rust_jwk_duo.git?rev=cdc27372024a08c053f24f23e61ed6dfac7c6367#cdc27372024a08c053f24f23e61ed6dfac7c6367"
 dependencies = [
  "aes-gcm",
  "base64ct",
