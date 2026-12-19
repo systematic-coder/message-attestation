@@ -15,12 +15,12 @@ use message_attestation::{
 static NEXT_TEST_ID: AtomicU64 = AtomicU64::new(0);
 
 fn mkfifo(path: &Path) {
-    rustix::fs::mkfifoat(
-        rustix::fs::CWD,
-        path,
-        rustix::fs::Mode::from_raw_mode(0o600),
-    )
-    .expect("mkfifo");
+    let status = std::process::Command::new("mkfifo")
+        .args(["-m", "600"])
+        .arg(path)
+        .status()
+        .expect("run mkfifo");
+    assert!(status.success(), "mkfifo {}", path.display());
 }
 
 fn test_path(name: &str) -> (PathBuf, PathBuf) {

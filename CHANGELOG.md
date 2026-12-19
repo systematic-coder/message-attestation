@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
-- New workspace member `message-attestation-signer` (lib + bin): signs room messages over a local unix socket, on the shared `identity-request-signer` server. Adds the `sign_message` op next to `sign_request` and `info`; reads a `[message]` section (`deliverer`, `max_targets`) from the signer config. The deliverer is configured, not discovered. The identity-crypto and identity-keyfile pins move to 1fdf2ab.
+Breaking release: message signatures change.
+
+- identity-crypto, identity-keyfile, identity-request-auth and identity-request-signer are pinned at identity-crypto 1e07380 (identity-crypto 0.14.0, identity-request-auth 0.3.0, identity-request-signer 0.5.0); coded-error moves to ad72150, the pin identity-crypto uses, so the build has one coded-error.
+- Message signatures use the `identitycrypto.signed-message.v2` transcript, which signs `sha256(body)` in place of the body bytes. A message signed under `signed-message.v1` no longer verifies, and there is no dual-read: authors, deliverers and recipients move together. The Delivery transcript keeps its `delivery.v2` tag; its entries embed v2 message transcripts, so every Delivery signature changes too.
+- The message-attestation API is unchanged; a Message's body stays in its `SignedMessage` (`MessageBody::Carried`).
+- `vectors/gen.py` builds signed-message.v2 and `vectors/delivery.json` is regenerated.
+- The replay tests make their FIFOs with the `mkfifo` command; `rustix::fs::mkfifoat` does not exist on macOS, so `tests/replay.rs` did not compile there. The `rustix` dev-dependency is gone.
+- New workspace member `message-attestation-signer` (lib + bin): signs room messages over a local unix socket, on the shared `identity-request-signer` server. Adds the `sign_message` op next to `sign_request` and `info`; reads a `[message]` section (`deliverer`, `max_targets`) from the signer config. The deliverer is configured, not discovered.
 - `parse_tool_input` refuses a whitespace-only body (`invalid_message` with `field: "body"`, `reason: "empty"`) and keeps a body's surrounding whitespace exactly as typed.
 - The message-attestation-signer uses two error-code namespaces. Start-up and config errors (the `--config` load and the start-up refusals, on stderr) are `message.signer.*` (`config_invalid`, `service_principal_missing`, `keys`). Replies over the socket carry the shared server's `identity.request_signer.*` codes: `bad_request` with a `field` and a `reason`, `delegation_expired`, and `internal`. `message.attestation.*` codes are not used in socket replies: the op maps every attestation refusal into one of the server codes before it reaches the wire.
 

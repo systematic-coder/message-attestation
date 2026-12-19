@@ -153,7 +153,7 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 [[package]]
 name = "coded-error"
 version = "0.3.0"
-source = "git+https://github.com/systematic-coder/coded-error.git?rev=390ba468540b62e1e90a3dce76dfa0dbcf44fee4#390ba468540b62e1e90a3dce76dfa0dbcf44fee4"
+source = "git+https://github.com/systematic-coder/coded-error.git?rev=ad7215039514a765872e9fa9a98e3c1a29dc1e9e#ad7215039514a765872e9fa9a98e3c1a29dc1e9e"
 dependencies = [
  "coded-error-derive",
  "sha2 0.10.9",
@@ -162,7 +162,7 @@ dependencies = [
 [[package]]
 name = "coded-error-derive"
 version = "0.3.0"
-source = "git+https://github.com/systematic-coder/coded-error.git?rev=390ba468540b62e1e90a3dce76dfa0dbcf44fee4#390ba468540b62e1e90a3dce76dfa0dbcf44fee4"
+source = "git+https://github.com/systematic-coder/coded-error.git?rev=ad7215039514a765872e9fa9a98e3c1a29dc1e9e#ad7215039514a765872e9fa9a98e3c1a29dc1e9e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -498,8 +498,8 @@ dependencies = [
 
 [[package]]
 name = "identity-crypto"
-version = "0.12.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
+version = "0.14.0"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=1e073808191f5f32c0d08a013284ea99753efd65#1e073808191f5f32c0d08a013284ea99753efd65"
 dependencies = [
  "chrono",
  "hex",
@@ -517,7 +517,7 @@ dependencies = [
 [[package]]
 name = "identity-keyfile"
 version = "0.13.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=1e073808191f5f32c0d08a013284ea99753efd65#1e073808191f5f32c0d08a013284ea99753efd65"
 dependencies = [
  "identity-crypto",
  "libc",
@@ -531,8 +531,8 @@ dependencies = [
 
 [[package]]
 name = "identity-request-auth"
-version = "0.2.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
+version = "0.3.0"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=1e073808191f5f32c0d08a013284ea99753efd65#1e073808191f5f32c0d08a013284ea99753efd65"
 dependencies = [
  "coded-error",
  "getrandom 0.3.4",
@@ -542,8 +542,8 @@ dependencies = [
 
 [[package]]
 name = "identity-request-signer"
-version = "0.3.0"
-source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=be916bb998fd4a90c257380cfd3324ef14c216a0#be916bb998fd4a90c257380cfd3324ef14c216a0"
+version = "0.5.0"
+source = "git+https://github.com/systematic-coder/identity-crypto.git?rev=1e073808191f5f32c0d08a013284ea99753efd65#1e073808191f5f32c0d08a013284ea99753efd65"
 dependencies = [
  "base64 0.22.1",
  "coded-error",
@@ -637,7 +637,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "message-attestation"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "coded-error",
  "getrandom 0.4.3",

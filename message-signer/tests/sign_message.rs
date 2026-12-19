@@ -192,6 +192,7 @@ fn the_signed_bytes_match_the_existing_client_signing_path() {
         .device;
     identity_crypto::verify_signed_message_trusted_devices(
         &signed,
+        identity_crypto::MessageBody::Carried,
         &deliverer,
         identity_crypto::AuthorDevices {
             author_genesis: &keys.principal_id.genesis().clone(),

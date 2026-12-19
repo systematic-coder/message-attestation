@@ -4,7 +4,7 @@
 Shares no code with the Rust crate and never runs it. Everything here is
 re-implemented from the specification: the canonical transcripts
 (identity-crypto/src/transcripts.rs: key-delegation.v1, session-delegation.v1,
-signed-message.v1, delivery.v2), the protobuf wire encoding of `Message`
+signed-message.v2, delivery.v2), the protobuf wire encoding of `Message`
 (identity-crypto/proto/identitycrypto/v1/identity.proto), the proto3-JSON
 ("pbjson") form of `Delivery`, the id rules, and the renderer with its two
 escaping tables (message-attestation plan, Task 5). `cryptography` is used only
@@ -117,13 +117,14 @@ def session_delegation(c):
 
 
 def signed_message(m):
-    """signed-message.v1 := tag || PRINCIPAL(author) || KEY(session) || var(audience)
-    || nonce[16] || issued_at || opt(in_reply_to) || var(body_type) || var(body)."""
+    """signed-message.v2 := tag || PRINCIPAL(author) || KEY(session) || var(audience)
+    || nonce[16] || issued_at || opt(in_reply_to) || var(body_type) || sha256(body).
+    The body enters as its SHA-256: 32 raw bytes, no length prefix."""
     c = m["cert"]
     assert len(m["nonce"]) == 16
-    return (b"identitycrypto.signed-message.v1\x00" + key(c["principal"]) + key(c["session"])
+    return (b"identitycrypto.signed-message.v2\x00" + key(c["principal"]) + key(c["session"])
             + text(m["audience"]) + m["nonce"] + i64(m["issued_at"]) + b"\x00"
-            + text(m["body_type"]) + var(m["body"]))
+            + text(m["body_type"]) + hashlib.sha256(m["body"]).digest())
 
 
 def target_transcript(t):
@@ -136,7 +137,7 @@ def delivery(d):
     || var(recipient_id) || u32 n || KEY(recipient device)... || sequence u64
     || attested_at.seconds i64 || attested_at.nanos i32 || u32 n || ENTRY...
     || u32 n || NAME...
-    ENTRY := var(signed-message.v1) || var(message signature) || u32 n || TARGET...
+    ENTRY := var(signed-message.v2) || var(message signature) || u32 n || TARGET...
     NAME := var(principal_id) || var(name)"""
     sd = d["signer_device"]
     out = (b"identitycrypto.delivery.v2\x00" + key(sd["principal"]) + key(sd["delegated"])
