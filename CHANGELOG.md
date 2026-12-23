@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- identity-crypto, identity-keyfile, identity-request-auth and identity-request-signer are pinned at identity-crypto 93e49f7 (identity-request-auth 0.3.1, additive; the other three keep their versions). No code change here.
+
 ## 0.7.0
 
 Breaking release: message signatures change.
