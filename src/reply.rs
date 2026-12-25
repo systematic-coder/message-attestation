@@ -10,7 +10,7 @@ use crate::message::{sign_hosted_message, sign_message};
 
 pub const MAX_BODY_BYTES: usize = 65536;
 
-const KNOWN_FIELDS: [&str; 5] = ["to", "body", "reply_to", "references", "mentions"];
+const KNOWN_FIELDS: [&str; 6] = ["to", "body", "reply_to", "references", "mentions", "reply"];
 
 fn invalid(field: &'static str, reason: &'static str) -> AttestationError {
     AttestationError::InvalidMessage { field, reason }
@@ -24,6 +24,7 @@ pub struct ReplyDraft {
     pub reply_to: Option<String>,
     pub references: Vec<String>,
     pub mentions: Vec<String>,
+    pub reply: pb::ReplyExpected,
 }
 
 /// Owned and Clone, so a host can keep one per agent across async tasks.
@@ -95,12 +96,21 @@ pub fn parse_tool_input(input: &Value) -> Result<ReplyDraft, AttestationError> {
         Some(_) => return Err(invalid("reply_to", "not a string")),
     };
     let list = |k: &'static str| obj.get(k).map_or(Ok(vec![]), |v| strings(v, k));
+    let references = list("references")?;
+    let mentions = list("mentions")?;
+    let reply = match obj.get("reply") {
+        None | Some(Value::Null) => return Err(invalid("reply", "missing")),
+        Some(Value::String(s)) if s == "needed" => pb::ReplyExpected::Needed,
+        Some(Value::String(s)) if s == "not-needed" => pb::ReplyExpected::NotNeeded,
+        Some(_) => return Err(invalid("reply", "not needed or not-needed")),
+    };
     Ok(ReplyDraft {
         to,
         body,
         reply_to,
-        references: list("references")?,
-        mentions: list("mentions")?,
+        references,
+        mentions,
+        reply,
     })
 }
 
@@ -163,6 +173,7 @@ pub fn compose_reply(
             nanos: 0,
         }),
         body: draft.body,
+        reply: draft.reply as i32,
     };
     let signed = signer.sign(&deliverer.to_string(), now_unix, &message)?;
     Ok(ComposedReply { message_id, signed })
