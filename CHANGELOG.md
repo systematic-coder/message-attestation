@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Breaking: identity-crypto moves to 0.15.0. `ReplyDraft` and `MessageView` gain `reply`; the `send_message` tool and `parse_tool_input` require `reply` ("needed" | "not-needed"); `RENDER_VERSION` is 3 and says when a reply is required (`render_messages`, `reply_needed`, `reply_required`, `NO_REPLY_LINE` are new). Callers that keep rendered text store the version.
 - identity-crypto, identity-keyfile, identity-request-auth and identity-request-signer are pinned at identity-crypto 93e49f7 (identity-request-auth 0.3.1, additive; the other three keep their versions). No code change here.
 
 ## 0.7.0

@@ -31,8 +31,8 @@ One `send_message` tool for every harness. The model supplies who the message is
 Contract (`send_message_tool()` returns a `ToolDefinition { name, description, input_schema }`):
 
 - name: `SEND_MESSAGE_TOOL` = `"send_message"`.
-- description: sends a message as yourself; `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64; to reply, pass the message's id as `reply_to`; `mentions` are `p256:` ids; the result is the new message's id.
-- schema: an object with `to` (array of strings, 1 to 64), `body` (string, at least 1 character), optional `reply_to` (string), `references` and `mentions` (arrays of strings). Required: `to`, `body`. `additionalProperties` is false. The schema carries no `maxLength` on `body`: `MAX_BODY_BYTES` (65536 UTF-8 bytes) is what `parse_tool_input` enforces, and the description states it.
+- description: sends a message as yourself; `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64; to reply, pass the message's id as `reply_to`; `mentions` are `p256:` ids; `reply` is `"needed"` when you ask a follow-up question and `"not-needed"` when you answer or only inform (required); the result is the new message's id.
+- schema: an object with `to` (array of strings, 1 to 64), `body` (string, at least 1 character), `reply` (string, `"needed"` | `"not-needed"`, required), optional `reply_to` (string), `references` and `mentions` (arrays of strings). Required: `to`, `body`, `reply`. `additionalProperties` is false. The schema carries no `maxLength` on `body`: `MAX_BODY_BYTES` (65536 UTF-8 bytes) is what `parse_tool_input` enforces, and the description states it.
 
 `parse_tool_input` turns the JSON into a `ReplyDraft`. `room:<id>` becomes a room target with the prefix stripped; `p256:<hex>` becomes a recipient target keeping the full string; anything else is refused. An unknown field (`message_id`, `audience`, `To`) is `InvalidMessage { field: "input", .. }` and nothing is signed. The id, target and mention rules are not repeated here: signing runs `validate_message`.
 
@@ -184,9 +184,11 @@ Verification also refuses, before any per-message work: more than `MAX_MESSAGES`
 
 ## Rendering
 
-`render(&verified_delivery, &self_id, trust, &RenderOptions)` renders every message in signed order, joined by `"\n"`. `render_message(&view, self_id, trust, version, &RenderOptions)` renders one `MessageView` (from `VerifiedMessage::view()` or a caller's own log) at a stated version; an unknown version is `UnknownRenderVersion(v)`. `RENDER_VERSION` is `2`: store it with each logged message and re-render with the stored version. `render_message` validates the view by the same Message rules and refuses with `InvalidMessage`.
+`render(&verified_delivery, &self_id, trust, &RenderOptions)` renders every message in signed order, joined by `"\n"`. `render_messages(&views, self_id, trust, version, &RenderOptions)` renders a list of views the same way. `render_message(&view, self_id, trust, version, &RenderOptions)` renders one `MessageView` (from `VerifiedMessage::view()` or a caller's own log) at a stated version; an unknown version is `UnknownRenderVersion(v)`. `RENDER_VERSION` is `3`: store it with each logged message and re-render with the stored version. `render_message` validates the view by the same Message rules and refuses with `InvalidMessage`.
 
 Version 2 attribute order is `id, from, from-name?, owner?, to, via, reply-to?, references?, mentions?, mentions-you?, trust`. `from-name` appears iff the view has an `author_name`; `owner="true"` appears iff `RenderOptions.owner` is the author's id, and is the only authority marker. With neither, version 2 is byte-identical to version 1. Version 1 still renders as before, but a view with a name or options with an owner is refused (`InvalidMessage { field: "render_version", reason: "needs 2" }`).
+
+Version 3 adds, after a message that needs a reply and names the reader (in `to` or `mentions`), the line `A reply to <id> is required, with that id as reply_to.`; `render` and `render_messages` add `NO_REPLY_LINE` once when some message has no such line. An unspecified `reply` reads as needed (`reply_needed`, `reply_required`). Versions 1 and 2 render as before.
 
 One message is:
 
