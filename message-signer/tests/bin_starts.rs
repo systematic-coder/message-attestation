@@ -154,7 +154,7 @@ fn the_binary_starts_and_serves_sign_message_over_its_socket() {
     assert_eq!(info["principal"], deliverer);
 
     let request = format!(
-        "{{\"op\":\"sign_message\",\"to\":[{ROOM:?},{deliverer:?}],\"body\":\"over the socket\",\"reply_to\":null,\"references\":[],\"mentions\":[]}}"
+        "{{\"op\":\"sign_message\",\"to\":[{ROOM:?},{deliverer:?}],\"body\":\"over the socket\",\"reply_to\":null,\"references\":[],\"mentions\":[],\"reply\":\"needed\"}}"
     );
     let reply = exchange(&request);
     assert_eq!(reply["ok"], true, "sign_message reply: {reply}");

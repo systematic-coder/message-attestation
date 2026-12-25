@@ -72,6 +72,7 @@ pub fn message(id: &str, to: Vec<pb::Target>) -> pb::Message {
             nanos: 0,
         }),
         body: "hello".to_string(),
+        reply: 0,
     }
 }
 

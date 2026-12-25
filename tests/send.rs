@@ -53,7 +53,7 @@ fn setup() -> Setup {
 }
 
 fn input(body: &str) -> Value {
-    json!({"to": ["room:r1"], "body": body})
+    json!({"to": ["room:r1"], "body": body, "reply": "needed"})
 }
 
 fn composed(s: &Setup, body: &str) -> ComposedReply {

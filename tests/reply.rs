@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::sync::Arc;
 
-const DESCRIPTION: &str = "Send a message as yourself. `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64. To reply, pass the message's id as `reply_to` and usually the same `to` list. `mentions` are `p256:` ids you want to notify. Returns the new message's id. The body is at most 65536 bytes of UTF-8.";
+const DESCRIPTION: &str = "Send a message as yourself. `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64. To reply, pass the message's id as `reply_to` and usually the same `to` list. `mentions` are `p256:` ids you want to notify. Returns the new message's id. The body is at most 65536 bytes of UTF-8. Answering? Set reply_to to the id you answer and reply to not-needed. Set needed only when you ask a follow-up question.";
 
 fn field_of(r: Result<ReplyDraft, AttestationError>) -> (&'static str, &'static str) {
     match r.unwrap_err() {
@@ -26,6 +26,16 @@ fn pid() -> String {
 }
 
 #[test]
+fn tool_input_without_reply_is_refused() {
+    let r = parse_tool_input(&json!({"to": ["room:r1"], "body": "hi"}));
+    assert_eq!(field_of(r), ("reply", "missing"));
+    let r = parse_tool_input(&json!({"to": ["room:r1"], "body": "hi", "reply": "maybe"}));
+    assert_eq!(field_of(r), ("reply", "not needed or not-needed"));
+    let d = parse_tool_input(&json!({"to": ["room:r1"], "body": "hi", "reply": "not-needed"}));
+    assert_eq!(d.unwrap().reply, pb::ReplyExpected::NotNeeded);
+}
+
+#[test]
 fn tool_definition_matches() {
     let t = send_message_tool();
     assert_eq!(SEND_MESSAGE_TOOL, "send_message");
@@ -33,7 +43,7 @@ fn tool_definition_matches() {
     assert_eq!(t.description, DESCRIPTION);
     let s = &t.input_schema;
     assert_eq!(s["type"], "object");
-    assert_eq!(s["required"], json!(["to", "body"]));
+    assert_eq!(s["required"], json!(["to", "body", "reply"]));
     assert_eq!(s["additionalProperties"], json!(false));
     assert_eq!(s["properties"]["to"]["type"], "array");
     assert_eq!(s["properties"]["to"]["items"]["type"], "string");
@@ -47,7 +57,12 @@ fn tool_definition_matches() {
         assert_eq!(s["properties"][k]["type"], "array");
         assert_eq!(s["properties"][k]["items"]["type"], "string");
     }
-    assert_eq!(s["properties"].as_object().unwrap().len(), 5);
+    assert_eq!(s["properties"]["reply"]["type"], "string");
+    assert_eq!(
+        s["properties"]["reply"]["enum"],
+        json!(["needed", "not-needed"])
+    );
+    assert_eq!(s["properties"].as_object().unwrap().len(), 6);
 }
 
 #[test]
@@ -59,6 +74,7 @@ fn parses_rooms_people_reply_and_mentions() {
         "reply_to": "m-1",
         "references": ["m-0"],
         "mentions": [p],
+        "reply": "needed",
     }))
     .unwrap();
     assert_eq!(
@@ -79,7 +95,8 @@ fn parses_rooms_people_reply_and_mentions() {
 #[test]
 fn null_optional_fields_are_absent() {
     let d = parse_tool_input(&json!({
-        "to": ["room:r1"], "body": "hi", "reply_to": null, "references": null, "mentions": null
+        "to": ["room:r1"], "body": "hi", "reply_to": null, "references": null, "mentions": null,
+        "reply": "needed",
     }))
     .unwrap();
     assert_eq!(d.reply_to, None);
@@ -124,7 +141,8 @@ fn a_whitespace_only_body_is_refused_and_kept_as_typed() {
     assert_eq!(field_of(r), ("body", "empty"));
 
     // Kept as typed: surrounding whitespace on a real body is not stripped.
-    let d = parse_tool_input(&json!({"to": ["room:r1"], "body": "  hi  "})).unwrap();
+    let d =
+        parse_tool_input(&json!({"to": ["room:r1"], "body": "  hi  ", "reply": "needed"})).unwrap();
     assert_eq!(d.body, "  hi  ");
 }
 
@@ -179,6 +197,7 @@ fn oversized_body_is_refused() {
         reply_to: None,
         references: vec![],
         mentions: vec![],
+        reply: pb::ReplyExpected::Needed,
     };
     let e = compose_reply(&signer, &d.id, T0, draft(65537)).unwrap_err();
     assert!(
@@ -203,6 +222,7 @@ fn draft_for(f: &Fx) -> ReplyDraft {
         reply_to: None,
         references: vec![],
         mentions: vec![],
+        reply: pb::ReplyExpected::Needed,
     }
 }
 

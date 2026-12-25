@@ -7,7 +7,7 @@ use crate::send::{send_via_command, SendCommand};
 
 pub const SEND_MESSAGE_TOOL: &str = "send_message";
 
-const DESCRIPTION: &str = "Send a message as yourself. `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64. To reply, pass the message's id as `reply_to` and usually the same `to` list. `mentions` are `p256:` ids you want to notify. Returns the new message's id. The body is at most 65536 bytes of UTF-8.";
+const DESCRIPTION: &str = "Send a message as yourself. `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64. To reply, pass the message's id as `reply_to` and usually the same `to` list. `mentions` are `p256:` ids you want to notify. Returns the new message's id. The body is at most 65536 bytes of UTF-8. Answering? Set reply_to to the id you answer and reply to not-needed. Set needed only when you ask a follow-up question.";
 
 /// What a host registers with its model: the tool's name, description and
 /// JSON Schema input.
@@ -40,8 +40,9 @@ pub fn send_message_tool() -> ToolDefinition {
                 "reply_to": { "type": "string" },
                 "references": { "type": "array", "items": { "type": "string" } },
                 "mentions": { "type": "array", "items": { "type": "string" } },
+                "reply": { "type": "string", "enum": ["needed", "not-needed"] },
             },
-            "required": ["to", "body"],
+            "required": ["to", "body", "reply"],
             "additionalProperties": false,
         }),
     }

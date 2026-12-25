@@ -48,7 +48,7 @@ fn server(
 fn sign_request(to: &[&str], body: &str) -> String {
     let to_json: Vec<String> = to.iter().map(|t| format!("{t:?}")).collect();
     format!(
-        "{{\"op\":\"sign_message\",\"to\":[{}],\"body\":{body:?},\"reply_to\":null,\"references\":[],\"mentions\":[]}}",
+        "{{\"op\":\"sign_message\",\"to\":[{}],\"body\":{body:?},\"reply_to\":null,\"references\":[],\"mentions\":[],\"reply\":\"needed\"}}",
         to_json.join(",")
     )
 }
@@ -232,17 +232,17 @@ fn refusals_are_coded_and_never_echo_the_body() {
         ),
         // bad reply_to
         (
-            "{\"op\":\"sign_message\",\"to\":[\"room:r1\"],\"body\":\"x\",\"reply_to\":\"bad id!\",\"references\":[],\"mentions\":[]}".to_string(),
+            "{\"op\":\"sign_message\",\"to\":[\"room:r1\"],\"body\":\"x\",\"reply_to\":\"bad id!\",\"references\":[],\"mentions\":[],\"reply\":\"needed\"}".to_string(),
             "identity.request_signer.bad_request",
         ),
         // bad reference id
         (
-            "{\"op\":\"sign_message\",\"to\":[\"room:r1\"],\"body\":\"x\",\"reply_to\":null,\"references\":[\"also bad!\"],\"mentions\":[]}".to_string(),
+            "{\"op\":\"sign_message\",\"to\":[\"room:r1\"],\"body\":\"x\",\"reply_to\":null,\"references\":[\"also bad!\"],\"mentions\":[],\"reply\":\"needed\"}".to_string(),
             "identity.request_signer.bad_request",
         ),
         // non-canonical mention
         (
-            "{\"op\":\"sign_message\",\"to\":[\"room:r1\"],\"body\":\"x\",\"reply_to\":null,\"references\":[],\"mentions\":[\"not-a-principal\"]}".to_string(),
+            "{\"op\":\"sign_message\",\"to\":[\"room:r1\"],\"body\":\"x\",\"reply_to\":null,\"references\":[],\"mentions\":[\"not-a-principal\"],\"reply\":\"needed\"}".to_string(),
             "identity.request_signer.bad_request",
         ),
         // caller-set audience / message_id / authored_at are unknown fields
