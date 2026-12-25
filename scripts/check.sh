@@ -9,6 +9,29 @@ else
     run() { cargo "$@"; }
 fi
 
+# cargo-slot names the build dir after the checkout's lane (a worker's checkout is
+# <home>/work/<repo>: its lane is the worker). A lane the build-lanes policy does not list
+# is refused outright (no new lanes), so when the checkout's own lane is not listed, use
+# the first lane the policy lists for this repo. A CARGO_SLOT_LANE already set is kept.
+if [ -z "${CARGO_SLOT_LANE:-}" ]; then
+    lanes_conf="${CARGO_SLOT_BUILD_LANES_CONF:-${CONCORDIUM_ETC:-$HOME/.local/share/concordium/etc}/build-lanes.conf}"
+    top="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    repo="$(basename "$top")"
+    if [ "$(basename "$(dirname "$top")")" = work ]; then
+        lane="$(basename "$(dirname "$(dirname "$top")")")"
+    else
+        lane="$repo"
+    fi
+    if [ -f "$lanes_conf" ] && ! awk -v r="$repo" -v l="$lane" \
+        '!/^#/ && $1 == r && $2 == l { found = 1 } END { exit !found }' "$lanes_conf"; then
+        lane="$(awk -v r="$repo" '!/^#/ && $1 == r && NF >= 2 { print $2; exit }' "$lanes_conf")"
+        if [ -n "$lane" ]; then
+            CARGO_SLOT_LANE="$lane"
+            export CARGO_SLOT_LANE
+        fi
+    fi
+fi
+
 run fmt --all -- --check
 run clippy --workspace --all-targets -- -D warnings
 run clippy --workspace --all-targets --all-features -- -D warnings
