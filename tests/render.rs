@@ -515,6 +515,18 @@ fn version_2_renders_as_before() {
     .unwrap();
     assert!(!two.contains("is required"), "{two}");
     assert!(!two.contains(NO_REPLY_LINE), "{two}");
+    let second = render_message(
+        &MessageView {
+            message_id: "m-2",
+            ..required
+        },
+        &s,
+        Trust::Verified,
+        2,
+        &RenderOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(two, format!("{one}\n{second}"));
 }
 
 fn v2(

@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::sync::Arc;
 
-const DESCRIPTION: &str = "Send a message as yourself. `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64. To reply, pass the message's id as `reply_to` and usually the same `to` list. `mentions` are `p256:` ids you want to notify. Returns the new message's id. The body is at most 65536 bytes of UTF-8. Answering? Set reply_to to the id you answer and reply to not-needed. Set needed only when you ask a follow-up question.";
+const DESCRIPTION: &str = "Send a message as yourself. `to` lists rooms (`room:<id>`) and agents or people (`p256:<hex>`), at most 64. To reply, pass the message's id as `reply_to` and usually the same `to` list. `mentions` are `p256:` ids you want to notify. Returns the new message's id. The body is at most 65536 bytes of UTF-8. Answering? Set reply_to to the id you answer and reply to not-needed. Set needed when you ask for something back: a new request or a follow-up question.";
 
 fn field_of(r: Result<ReplyDraft, AttestationError>) -> (&'static str, &'static str) {
     match r.unwrap_err() {
