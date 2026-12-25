@@ -59,6 +59,7 @@ impl VerifiedMessage {
             reply_to: m.reply_to.as_deref(),
             references: &m.references,
             mentions: &m.mentions,
+            reply: m.reply(),
             author_name: self.author_name.as_ref().map(RegisteredName::as_str),
             body: &m.body,
         }

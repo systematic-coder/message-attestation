@@ -21,7 +21,10 @@ pub use message::{
     validate_target, MessageKey, MAX_ID_LEN, MAX_MESSAGES, MAX_TARGETS, MESSAGE_BODY_TYPE,
 };
 pub use names::{RegisteredName, ResolvedPrincipal, MAX_NAME_LEN};
-pub use render::{render, render_message, MessageView, RenderOptions, Trust, RENDER_VERSION};
+pub use render::{
+    render, render_message, render_messages, reply_needed, reply_required, MessageView,
+    RenderOptions, Trust, NO_REPLY_LINE, RENDER_VERSION,
+};
 pub use replay::{
     FileReplayStore, MemoryReplayStore, ReplayStateError, ReplayStore, REPLAY_STATE_MAX_BYTES,
 };

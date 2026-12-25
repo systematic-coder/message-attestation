@@ -288,6 +288,8 @@ ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 ATTR_ESCAPES = [("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ('"', "&quot;"),
                 ("'", "&#39;"), ("\n", "&#10;"), ("\r", "&#13;")]
 BODY_ESCAPES = [("&", "&amp;"), ("<", "&lt;"), (">", "&gt;")]
+NO_REPLY_LINE = ("Do not reply to any message here that has no \"a reply is required\" sentence, "
+                 "not even with thanks or \"got it\": its sender can already see that you received it.")
 
 
 def escape(s, table):
@@ -302,8 +304,10 @@ def render_targets(ts, self_id):
 
 
 def render_one(author_id, m, via, self_id, trust="verified", name=None, owner=None):
-    """RENDER_VERSION 2 attribute order: id, from, from-name?, owner?, to, via, reply-to?,
-    references?, mentions?, mentions-you?, trust. owner="true" iff `owner` is the author."""
+    """RENDER_VERSION 3 attribute order: id, from, from-name?, owner?, to, via, reply-to?,
+    references?, mentions?, mentions-you?, trust. owner="true" iff `owner` is the author.
+    Version 3 appends the reply sentence when the message needs a reply and names the
+    reader (in `to` or `mentions`)."""
     attrs = [("id", m["id"]), ("from", author_id)]
     if name is not None:
         attrs.append(("from-name", name))
@@ -320,7 +324,16 @@ def render_one(author_id, m, via, self_id, trust="verified", name=None, owner=No
             attrs.append(("mentions-you", "true"))
     attrs.append(("trust", trust))
     head = "".join(f' {k}="{escape(v, ATTR_ESCAPES)}"' for k, v in attrs)
-    return f"<incoming-message{head}>{escape(m['body'], BODY_ESCAPES)}</incoming-message>"
+    out = f"<incoming-message{head}>{escape(m['body'], BODY_ESCAPES)}</incoming-message>"
+    if reply_required(m, self_id):
+        out += f"\nA reply to {m['id']} is required, with that id as reply_to."
+    return out
+
+
+def reply_required(m, self_id):
+    """Whether this message needs a reply from the reader: reply needed (no vector message sets
+    it, so the default applies) and the reader named in `to` or `mentions`."""
+    return ("person", self_id) in m["to"] or self_id in m["mentions"]
 
 
 # ---- principals (fixed scalars) ----
@@ -412,7 +425,9 @@ def ok_expectation(entries, self_id, names=None, owner=None):
     return {"ok": {
         "messages": messages,
         "render": "\n".join(render_one(pid(a), m, via, self_id, name=names.get(a), owner=owner_id)
-                            for a, m, via in entries),
+                            for a, m, via in entries)
+                  + ("\n" + NO_REPLY_LINE if any(not reply_required(m, self_id)
+                                                 for _, m, _ in entries) else ""),
     }}
 
 

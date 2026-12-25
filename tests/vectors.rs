@@ -174,8 +174,8 @@ fn check(case: &Value) -> Result<(), String> {
 #[test]
 fn delivery_vectors_match_the_independent_generator() {
     assert_eq!(
-        RENDER_VERSION, 2,
-        "vectors were written for render version 2"
+        RENDER_VERSION, 3,
+        "vectors were written for render version 3"
     );
     let file = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),

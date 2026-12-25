@@ -4,9 +4,10 @@ use common::*;
 use identity_crypto::jwk_duo::GenerationService;
 use identity_crypto::{pb, PrincipalId, PublicKey, Timestamp};
 use message_attestation::{
-    render, render_message, sign_delivery, sign_message, verify_delivery, AttestationError,
-    DeliveryPolicy, MemoryReplayStore, MessageView, OutgoingMessage, RenderOptions, Trust,
-    UnsignedDelivery, RENDER_VERSION,
+    render, render_message, render_messages, reply_needed, reply_required, sign_delivery,
+    sign_message, verify_delivery, AttestationError, DeliveryPolicy, MemoryReplayStore,
+    MessageView, OutgoingMessage, RenderOptions, Trust, UnsignedDelivery, NO_REPLY_LINE,
+    RENDER_VERSION,
 };
 
 fn pid() -> PrincipalId {
@@ -28,6 +29,7 @@ fn view<'a>(
         reply_to: None,
         references: &[],
         mentions: &[],
+        reply: pb::ReplyExpected::Unspecified,
         author_name: None,
         body,
     }
@@ -297,15 +299,15 @@ fn unknown_version_is_an_error() {
         &view("m", &pid().to_string(), &to, &to, "b"),
         &s,
         Trust::Verified,
-        3,
+        4,
         &RenderOptions::default(),
     )
     .unwrap_err();
     assert!(
-        matches!(err, AttestationError::UnknownRenderVersion(3)),
+        matches!(err, AttestationError::UnknownRenderVersion(4)),
         "{err:?}"
     );
-    assert_eq!(RENDER_VERSION, 2);
+    assert_eq!(RENDER_VERSION, 3);
 }
 
 #[test]
@@ -380,11 +382,139 @@ fn render_joins_messages_in_signed_order() {
             Trust::Verified,
             &RenderOptions::default()
         ),
-        format!("{first}\n{second}")
+        format!("{first}\n{second}\n{NO_REPLY_LINE}")
     );
     assert!(first.contains(&format!("from=\"{}\"", a.id)));
     assert!(second.contains("reply-to=\"m-1\""));
     assert!(second.contains("second &lt;b&gt;"));
+}
+
+#[test]
+fn a_needed_message_to_the_reader_or_mentioning_them_ends_with_the_sentence() {
+    let me = pid();
+    let s = me.to_string();
+    let a = pid().to_string();
+    let direct = [person(&me)];
+    let v = MessageView {
+        reply: pb::ReplyExpected::Needed,
+        ..view("m-1", &a, &direct, &direct, "x")
+    };
+    let out = render_message(&v, &s, Trust::Verified, 3, &RenderOptions::default()).unwrap();
+    assert!(
+        out.ends_with("</incoming-message>\nA reply to m-1 is required, with that id as reply_to."),
+        "{out}"
+    );
+    let to = [room("r")];
+    let ments = [s.clone()];
+    let v = MessageView {
+        reply: pb::ReplyExpected::Needed,
+        mentions: &ments,
+        ..view("m-1", &a, &to, &to, "x")
+    };
+    let out = render_message(&v, &s, Trust::Verified, 3, &RenderOptions::default()).unwrap();
+    assert!(
+        out.ends_with("</incoming-message>\nA reply to m-1 is required, with that id as reply_to."),
+        "{out}"
+    );
+}
+
+#[test]
+fn a_room_message_naming_nobody_and_a_not_needed_one_have_no_sentence() {
+    let me = pid();
+    let s = me.to_string();
+    let a = pid().to_string();
+    let to = [room("r")];
+    let v = MessageView {
+        reply: pb::ReplyExpected::Needed,
+        ..view("m-1", &a, &to, &to, "x")
+    };
+    let out = render_message(&v, &s, Trust::Verified, 3, &RenderOptions::default()).unwrap();
+    assert!(out.ends_with("</incoming-message>"), "{out}");
+    let direct = [person(&me)];
+    let v = MessageView {
+        reply: pb::ReplyExpected::NotNeeded,
+        ..view("m-1", &a, &direct, &direct, "x")
+    };
+    let out = render_message(&v, &s, Trust::Verified, 3, &RenderOptions::default()).unwrap();
+    assert!(out.ends_with("</incoming-message>"), "{out}");
+}
+
+#[test]
+fn unspecified_reads_as_needed() {
+    assert!(reply_needed(pb::ReplyExpected::Unspecified));
+    assert!(reply_needed(pb::ReplyExpected::Needed));
+    assert!(!reply_needed(pb::ReplyExpected::NotNeeded));
+}
+
+#[test]
+fn the_no_reply_line_is_added_once_when_some_message_needs_none() {
+    let me = pid();
+    let s = me.to_string();
+    let a = pid().to_string();
+    let direct = [person(&me)];
+    let to = [room("r")];
+    let required = MessageView {
+        reply: pb::ReplyExpected::Needed,
+        ..view("m-1", &a, &direct, &direct, "x")
+    };
+    assert!(reply_required(&required, &s));
+    let not_needed = MessageView {
+        reply: pb::ReplyExpected::NotNeeded,
+        ..view("m-2", &a, &direct, &direct, "x")
+    };
+    let unnamed = MessageView {
+        reply: pb::ReplyExpected::Needed,
+        ..view("m-3", &a, &to, &to, "x")
+    };
+    let out = render_messages(
+        &[required, not_needed, unnamed],
+        &s,
+        Trust::Verified,
+        3,
+        &RenderOptions::default(),
+    )
+    .unwrap();
+    assert!(out.ends_with(&format!("\n{NO_REPLY_LINE}")), "{out}");
+    assert_eq!(out.matches(NO_REPLY_LINE).count(), 1, "{out}");
+    let out = render_messages(
+        &[required],
+        &s,
+        Trust::Verified,
+        3,
+        &RenderOptions::default(),
+    )
+    .unwrap();
+    assert!(!out.contains(NO_REPLY_LINE), "{out}");
+}
+
+#[test]
+fn version_2_renders_as_before() {
+    let me = pid();
+    let s = me.to_string();
+    let a = pid().to_string();
+    let direct = [person(&me)];
+    let required = MessageView {
+        reply: pb::ReplyExpected::Needed,
+        ..view("m-1", &a, &direct, &direct, "x")
+    };
+    let one = render_message(&required, &s, Trust::Verified, 2, &RenderOptions::default()).unwrap();
+    assert!(!one.contains("is required"), "{one}");
+    let two = render_messages(
+        &[
+            required,
+            MessageView {
+                message_id: "m-2",
+                ..required
+            },
+        ],
+        &s,
+        Trust::Verified,
+        2,
+        &RenderOptions::default(),
+    )
+    .unwrap();
+    assert!(!two.contains("is required"), "{two}");
+    assert!(!two.contains(NO_REPLY_LINE), "{two}");
 }
 
 fn v2(

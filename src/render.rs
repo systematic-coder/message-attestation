@@ -9,7 +9,23 @@ use crate::verify::VerifiedDelivery;
 use crate::AttestationError;
 
 /// Callers store this with each logged message and re-render with it.
-pub const RENDER_VERSION: u32 = 2;
+pub const RENDER_VERSION: u32 = 3;
+
+/// The text that closes a list in which some message needs no reply.
+pub const NO_REPLY_LINE: &str = "Do not reply to any message here that has no \"a reply is required\" sentence, not even with thanks or \"got it\": its sender can already see that you received it.";
+
+pub fn reply_needed(reply: pb::ReplyExpected) -> bool {
+    reply != pb::ReplyExpected::NotNeeded
+}
+
+/// Needed, and `self_id` is named: a recipient in `to`, or in `mentions`.
+pub fn reply_required(view: &MessageView<'_>, self_id: &str) -> bool {
+    reply_needed(view.reply)
+        && (view.mentions.iter().any(|m| m == self_id)
+            || view.to.iter().any(
+                |t| matches!(&t.target, Some(pb::target::Target::RecipientId(p)) if p == self_id),
+            ))
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Trust {
@@ -39,6 +55,7 @@ pub struct MessageView<'a> {
     pub reply_to: Option<&'a str>,
     pub references: &'a [String],
     pub mentions: &'a [String],
+    pub reply: pb::ReplyExpected,
     /// Version 2 only. Checked by `render_message`.
     pub author_name: Option<&'a str>,
     pub body: &'a str,
@@ -60,12 +77,22 @@ pub fn render(
     options: &RenderOptions<'_>,
 ) -> String {
     let self_str = self_id.to_string();
-    delivery
-        .messages()
-        .iter()
-        .map(|m| render_view(&m.view(), &self_str, trust, true, options))
-        .collect::<Vec<_>>()
-        .join("\n")
+    let views: Vec<MessageView<'_>> = delivery.messages().iter().map(|m| m.view()).collect();
+    join_messages(&views, &self_str, trust, RENDER_VERSION, options)
+}
+
+/// Each view as `render_message` gives it, joined by "\n".
+pub fn render_messages(
+    views: &[MessageView<'_>],
+    self_id: &str,
+    trust: Trust,
+    version: u32,
+    options: &RenderOptions<'_>,
+) -> Result<String, AttestationError> {
+    for view in views {
+        check_view(view, version, options)?;
+    }
+    Ok(join_messages(views, self_id, trust, version, options))
 }
 
 /// One message at a stated version; an unknown version is `UnknownRenderVersion(v)`.
@@ -80,7 +107,16 @@ pub fn render_message(
     version: u32,
     options: &RenderOptions<'_>,
 ) -> Result<String, AttestationError> {
-    if version != 1 && version != 2 {
+    check_view(view, version, options)?;
+    Ok(render_block(view, self_id, trust, version, options))
+}
+
+fn check_view(
+    view: &MessageView<'_>,
+    version: u32,
+    options: &RenderOptions<'_>,
+) -> Result<(), AttestationError> {
+    if !(1..=RENDER_VERSION).contains(&version) {
         return Err(AttestationError::UnknownRenderVersion(version));
     }
     if version == 1 && (view.author_name.is_some() || options.owner.is_some()) {
@@ -100,7 +136,48 @@ pub fn render_message(
     if let Some(name) = view.author_name {
         RegisteredName::parse(name)?;
     }
-    Ok(render_view(view, self_id, trust, version == 2, options))
+    Ok(())
+}
+
+/// One message's block, with the reply sentence version 3 adds when a reply is
+/// required of the reader.
+fn render_block(
+    view: &MessageView<'_>,
+    self_id: &str,
+    trust: Trust,
+    version: u32,
+    options: &RenderOptions<'_>,
+) -> String {
+    let mut out = render_view(view, self_id, trust, version >= 2, options);
+    if version >= 3 && reply_required(view, self_id) {
+        out.push('\n');
+        out.push_str(&format!(
+            "A reply to {} is required, with that id as reply_to.",
+            view.message_id
+        ));
+    }
+    out
+}
+
+/// Each view as `render_block` gives it, joined by "\n", closing with
+/// `NO_REPLY_LINE` from version 3 when some view needs no reply.
+fn join_messages(
+    views: &[MessageView<'_>],
+    self_id: &str,
+    trust: Trust,
+    version: u32,
+    options: &RenderOptions<'_>,
+) -> String {
+    let mut out = views
+        .iter()
+        .map(|v| render_block(v, self_id, trust, version, options))
+        .collect::<Vec<_>>()
+        .join("\n");
+    if version >= 3 && views.iter().any(|v| !reply_required(v, self_id)) {
+        out.push('\n');
+        out.push_str(NO_REPLY_LINE);
+    }
+    out
 }
 
 fn render_view(
