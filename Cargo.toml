@@ -8,8 +8,8 @@ description = "Sign, verify, attach and render author-signed Messages inside a d
 [dependencies]
 getrandom = "0.4"
 coded-error = { git = "https://github.com/systematic-coder/coded-error.git", rev = "ad7215039514a765872e9fa9a98e3c1a29dc1e9e", default-features = false }
-identity-crypto = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "48ee6d153e7f548bfad1d1ee46ac7dfba4ac7b7c" }
-identity-keyfile = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "48ee6d153e7f548bfad1d1ee46ac7dfba4ac7b7c" }
+identity-crypto = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "04f305ce8a7ddb27b3bd725aa220e14f7d4cf450" }
+identity-keyfile = { git = "https://github.com/systematic-coder/identity-crypto.git", rev = "04f305ce8a7ddb27b3bd725aa220e14f7d4cf450" }
 prost = "0.13"
 rustix = { version = "1", default-features = false, features = ["std", "process"] }
 serde_json = "1"
